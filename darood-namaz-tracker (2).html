@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#126b50">
+  <title>درود و نماز ٹریکر</title>
+  <style>
+    :root {
+      --green: #126b50;
+      --deep: #0c4938;
+      --bg: #f2f7f4;
+      --ink: #18352c;
+      --muted: #65776e;
+      --line: #dce8e1;
+      --red: #a12626;
+      --surface-soft: #e7f1eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Noto Naskh Arabic", sans-serif;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(120deg, var(--deep), #16815e);
+      color: #fff;
+      text-align: center;
+      padding: 24px 14px;
+    }
+
+    header h1 {
+      font-size: 25px;
+      margin: 0 0 7px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 18px auto;
+      padding: 0 12px 36px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+      box-shadow: 0 4px 14px #1232;
+    }
+
+    h2 {
+      font-size: 19px;
+      color: var(--green);
+      margin: 0 0 13px;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 0 0 8px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0 4px;
+    }
+
+    input {
+      font: inherit;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd9d1;
+      border-radius: 10px;
+      margin: 4px 0 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    button {
+      font: inherit;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      padding: 11px 15px;
+      margin: 4px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--surface-soft);
+      color: var(--green);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .muted {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    #status {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #eef5f0;
+      margin: 12px 0;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    #status.error {
+      background: #fff0f0;
+      color: var(--red);
+      border: 1px solid #f0caca;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .counter {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 13px;
+      text-align: center;
+      background: #fbfdfb;
+    }
+
+    .num {
+      font-size: 30px;
+      font-weight: 750;
+      color: var(--green);
+      margin: 8px;
+    }
+
+    .counter button {
+      min-width: 44px;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .checks label {
+      background: #f5faf6;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .checks input {
+      width: auto;
+      margin: 0 0 0 7px;
+      vertical-align: middle;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .row:last-child {
+      border-bottom: 0;
+    }
+
+    .pill {
+      background: var(--surface-soft);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>درود و نماز ٹریکر</h1>
+    <p>اپنا روزانہ عمل درج کریں اور دوستوں کے ساتھ نیکی میں شریک ہوں</p>
+  </header>
+
+  <main>
+    <div id="status" class="hidden" role="status" aria-live="polite"></div>
+
+    <section id="auth" class="card">
+      <h2>اکاؤنٹ میں داخل ہوں</h2>
+      <p class="muted">اپنی ای میل اور پاس ورڈ درج کریں۔</p>
+
+      <label for="name">آپ کا نام (صرف نیا اکاؤنٹ بناتے وقت)</label>
+      <input id="name" autocomplete="name" placeholder="مثلاً نعیم عباس">
+
+      <label for="email">ای میل</label>
+      <input id="email" type="email" autocomplete="username" inputmode="email" dir="ltr" placeholder="name@example.com">
+
+      <label for="password">پاس ورڈ</label>
+      <input id="password" type="password" autocomplete="current-password" dir="ltr" placeholder="پاس ورڈ">
+
+      <div class="actions">
+        <button id="login" type="button">لاگ اِن</button>
+        <button id="signup" type="button" class="secondary">نیا اکاؤنٹ بنائیں</button>
+      </div>
+      <p class="muted">پہلے سے اکاؤنٹ موجود ہے تو صرف لاگ اِن کریں۔</p>
+    </section>
+
+    <section id="app" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 id="welcome">السلام علیکم</h2>
+            <div id="userEmail" class="muted" dir="ltr"></div>
+          </div>
+          <button id="logout" type="button" class="secondary">لاگ آؤٹ</button>
+        </div>
+
+        <h3>آج کا ذکر</h3>
+        <div class="grid">
+          <div class="counter">
+            <h3>درود پاک</h3>
+            <div class="num" id="count">0</div>
+            <button type="button" data-counter="count" data-delta="1">+1</button>
+            <button type="button" class="secondary" data-counter="count" data-delta="10">+10</button>
+            <button type="button" class="secondary" data-counter="count" data-delta="-1">−1</button>
+          </div>
+          <div class="counter">
+            <h3>سلام</h3>
+            <div class="num" id="salam">0</div>
+            <button type="button" data-counter="salam" data-delta="1">+1</button>
+            <button type="button" class="secondary" data-counter="salam" data-delta="10">+10</button>
+            <button type="button" class="secondary" data-counter="salam" data-delta="-1">−1</button>
+          </div>
+          <div class="counter">
+            <h3>تسبیح</h3>
+            <div class="num" id="tasbeeh">0</div>
+            <button type="button" data-counter="tasbeeh" data-delta="1">+1</button>
+            <button type="button" class="secondary" data-counter="tasbeeh" data-delta="10">+10</button>
+            <button type="button" class="secondary" data-counter="tasbeeh" data-delta="-1">−1</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="save" type="button">ریکارڈ محفوظ کریں</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>نمازوں کا روزانہ ریکارڈ</h2>
+        <div id="prayerChecks" class="checks"></div>
+        <div class="actions">
+          <button id="savePrayers" type="button">نمازوں کا ریکارڈ محفوظ کریں</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h2>دوستوں کا ریکارڈ</h2>
+          <button id="refreshFriends" type="button" class="secondary">تازہ کریں</button>
+        </div>
+        <div id="friends" class="muted">ریکارڈ لوڈ ہو رہا ہے…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>اللہ تعالیٰ ہماری عبادت قبول فرمائے۔ آمین</footer>
+
+  <script>
+    "use strict";
+
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      // اپنے کسٹم سرور کا بنیادی URL یہاں سیٹ کریں
+      // جب تک apiBaseUrl خالی ہے، ڈیٹا خودکار طور پر براؤزر (localStorage) میں محفوظ رہے گا
+      const API_CONFIG = {
+        apiBaseUrl: "" // مثال: "http://localhost:3000/api" یا آپ کا لائیو سرور URL
+      };
+
+      const PRAYER_NAMES = ["فجر", "ظہر", "عصر", "مغرب", "عشاء", "اشراق", "چاشت", "اوابین"];
+      const STORAGE_KEYS = {
+        users: "dnt_users_v1",
+        session: "dnt_session_v1",
+        records: "dnt_records_v1"
+      };
+
+      const emptyData = () => ({ count: 0, salam: 0, tasbeeh: 0, prayers: {} });
+
+      let currentUser = null;
+      let isSaving = false;
+      let trackerData = emptyData();
+
+      function showStatus(message, isError = false) {
+        const el = $("status");
+        el.textContent = message;
+        el.classList.remove("hidden");
+        el.classList.toggle("error", Boolean(isError));
+      }
+
+      function clearStatus() {
+        const el = $("status");
+        el.textContent = "";
+        el.classList.add("hidden");
+        el.classList.remove("error");
+      }
+
+      function setScreen(screen) {
+        $("auth").classList.toggle("hidden", screen !== "auth");
+        $("app").classList.toggle("hidden", screen !== "app");
+      }
+
+      function formatError(err) {
+        return err?.message || String(err) || "نامعلوم خرابی";
+      }
+
+      function countCompletedPrayers(prayersObj) {
+        return PRAYER_NAMES.reduce((sum, name) => sum + (prayersObj?.[name] ? 1 : 0), 0);
+      }
+
+      function buildPrayerChecks() {
+        const container = $("prayerChecks");
+        container.replaceChildren();
+
+        PRAYER_NAMES.forEach((prayer) => {
+          const label = document.createElement("label");
+          const checkbox = document.createElement("input");
+          const text = document.createElement("span");
+
+          checkbox.type = "checkbox";
+          checkbox.dataset.prayer = prayer;
+          text.textContent = prayer;
+
+          label.append(checkbox, text);
+          container.append(label);
+        });
+      }
+
+      function syncPrayersFromDom() {
+        PRAYER_NAMES.forEach((prayer) => {
+          const el = document.querySelector(`[data-prayer="${prayer}"]`);
+          if (el) trackerData.prayers[prayer] = Boolean(el.checked);
+        });
+      }
+
+      function render() {
+        ["count", "salam", "tasbeeh"].forEach((key) => {
+          $(key).textContent = Math.max(0, Number(trackerData[key] || 0)).toLocaleString("en-US");
+        });
+
+        PRAYER_NAMES.forEach((prayer) => {
+          const el = document.querySelector(`[data-prayer="${prayer}"]`);
+          if (el) el.checked = Boolean(trackerData.prayers[prayer]);
+        });
+
+        $("welcome").textContent = `السلام علیکم، ${currentUser?.name || "دوست"}`;
+        $("userEmail").textContent = currentUser?.email || "";
+      }
+
+      // --- API اور LocalStorage سروس لیئر ---
+      async function apiRequest(path, options = {}) {
+        const base = API_CONFIG.apiBaseUrl.replace(/\/+$/, "");
+        const response = await fetch(`${base}${path}`, {
+          headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+          },
+          ...options
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data?.message || `سرور خرابی (${response.status})`);
+        }
+        return data;
+      }
+
+      function readStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function writeStore(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      const StorageService = {
+        async login(email, password) {
+          if (API_CONFIG.apiBaseUrl) {
+            return apiRequest("/auth/login", {
+              method: "POST",
+              body: JSON.stringify({ email, password })
+            });
+          }
+          const users = readStore(STORAGE_KEYS.users, []);
+          const found = users.find((u) => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+          if (!found) throw new Error("ای میل یا پاس ورڈ درست نہیں ہے۔");
+          const sessionUser = { id: found.id, name: found.name, email: found.email };
+          writeStore(STORAGE_KEYS.session, sessionUser);
+          return sessionUser;
+        },
+
+        async signup(name, email, password) {
+          if (API_CONFIG.apiBaseUrl) {
+            return apiRequest("/auth/signup", {
+              method: "POST",
+              body: JSON.stringify({ name, email, password })
+            });
+          }
+          const users = readStore(STORAGE_KEYS.users, []);
+          if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+            throw new Error("یہ ای میل پہلے سے رجسٹرڈ ہے۔ براہِ کرم لاگ اِن کریں۔");
+          }
+          const newUser = { id: `user_${Date.now()}`, name, email, password };
+          users.push(newUser);
+          writeStore(STORAGE_KEYS.users, users);
+
+          const sessionUser = { id: newUser.id, name: newUser.name, email: newUser.email };
+          writeStore(STORAGE_KEYS.session, sessionUser);
+          return sessionUser;
+        },
+
+        async getSession() {
+          if (API_CONFIG.apiBaseUrl) {
+            return apiRequest("/auth/me");
+          }
+          return readStore(STORAGE_KEYS.session, null);
+        },
+
+        async logout() {
+          if (API_CONFIG.apiBaseUrl) {
+            await apiRequest("/auth/logout", { method: "POST" }).catch(() => {});
+          }
+          localStorage.removeItem(STORAGE_KEYS.session);
+        },
+
+        async getMyRecord(userId) {
+          if (API_CONFIG.apiBaseUrl) {
+            return apiRequest(`/records/${encodeURIComponent(userId)}`);
+          }
+          const records = readStore(STORAGE_KEYS.records, {});
+          return records[userId] || null;
+        },
+
+        async saveMyRecord(payload) {
+          if (API_CONFIG.apiBaseUrl) {
+            return apiRequest("/records", {
+              method: "POST",
+              body: JSON.stringify(payload)
+            });
+          }
+          const records = readStore(STORAGE_KEYS.records, {});
+          records[payload.userId] = payload;
+          writeStore(STORAGE_KEYS.records, records);
+          return payload;
+        },
+
+        async getAllRecords() {
+          if (API_CONFIG.apiBaseUrl) {
+            return apiRequest("/records");
+          }
+          const records = readStore(STORAGE_KEYS.records, {});
+          return Object.values(records);
+        }
+      };
+
+      async function loadMyRecord() {
+        const record = await StorageService.getMyRecord(currentUser.id);
+        if (record) {
+          trackerData = {
+            count: Math.max(0, Number(record.count || 0)),
+            salam: Math.max(0, Number(record.salam || 0)),
+            tasbeeh: Math.max(0, Number(record.tasbeeh || 0)),
+            prayers: record.prayers && typeof record.prayers === "object" ? record.prayers : {}
+          };
+        } else {
+          trackerData = emptyData();
+        }
+        render();
+        await loadFriends();
+      }
+
+      function setSaveButtonsDisabled(disabled) {
+        $("save").disabled = disabled;
+        $("savePrayers").disabled = disabled;
+      }
+
+      async function saveRecord() {
+        if (!currentUser) {
+          throw new Error("ریکارڈ محفوظ کرنے کے لیے پہلے لاگ اِن کریں۔");
+        }
+        if (isSaving) return;
+
+        isSaving = true;
+        setSaveButtonsDisabled(true);
+
+        try {
+          syncPrayersFromDom();
+
+          const payload = {
+            userId: currentUser.id,
+            name: currentUser.name || currentUser.email || "دوست",
+            count: Math.max(0, Number(trackerData.count || 0)),
+            salam: Math.max(0, Number(trackerData.salam || 0)),
+            tasbeeh: Math.max(0, Number(trackerData.tasbeeh || 0)),
+            prayers: { ...trackerData.prayers },
+            updatedAt: new Date().toISOString()
+          };
+
+          await StorageService.saveMyRecord(payload);
+          render();
+          showStatus("آپ کا ریکارڈ محفوظ ہو گیا ہے۔");
+          await loadFriends();
+        } finally {
+          isSaving = false;
+          setSaveButtonsDisabled(false);
+        }
+      }
+
+      async function loadFriends() {
+        const box = $("friends");
+        box.textContent = "دوستوں کا ریکارڈ لوڈ ہو رہا ہے…";
+
+        try {
+          const list = await StorageService.getAllRecords();
+          const rows = (Array.isArray(list) ? list : []).sort(
+            (a, b) => Number(b.count || 0) - Number(a.count || 0)
+          );
+
+          box.replaceChildren();
+          if (!rows.length) {
+            box.textContent = "ابھی کوئی ریکارڈ موجود نہیں۔";
+            return;
+          }
+
+          rows.forEach((row, index) => {
+            const line = document.createElement("div");
+            line.className = "row";
+
+            const nameEl = document.createElement("strong");
+            nameEl.textContent = `${index + 1}. ${row.name || "دوست"}`;
+
+            const pillEl = document.createElement("span");
+            pillEl.className = "pill";
+            const prayerCount = countCompletedPrayers(row.prayers);
+            pillEl.textContent = `درود ${Number(row.count || 0)} | سلام ${Number(row.salam || 0)} | تسبیح ${Number(row.tasbeeh || 0)} | نمازیں ${prayerCount}/${PRAYER_NAMES.length}`;
+
+            line.append(nameEl, pillEl);
+            box.append(line);
+          });
+        } catch (err) {
+          box.textContent = `دوستوں کا ریکارڈ نہیں پڑھا جا سکا: ${formatError(err)}`;
+        }
+      }
+
+      async function handleLogin() {
+        clearStatus();
+        const email = $("email").value.trim();
+        const password = $("password").value;
+
+        if (!email || !password) {
+          showStatus("براہِ کرم ای میل اور پاس ورڈ درج کریں۔", true);
+          return;
+        }
+
+        $("login").disabled = true;
+        try {
+          showStatus("لاگ اِن ہو رہا ہے…");
+          currentUser = await StorageService.login(email, password);
+          setScreen("app");
+          await loadMyRecord();
+          showStatus("لاگ اِن کامیاب ہے۔ آپ کا ریکارڈ لوڈ ہو گیا ہے۔");
+        } catch (err) {
+          showStatus(`لاگ اِن نہیں ہو سکا: ${formatError(err)}`, true);
+        } finally {
+          $("login").disabled = false;
+        }
+      }
+
+      async function handleSignup() {
+        clearStatus();
+        const name = $("name").value.trim();
+        const email = $("email").value.trim();
+        const password = $("password").value;
+
+        if (!name || !email || password.length < 8) {
+          showStatus("براہِ کرم نام، درست ای میل اور کم از کم 8 حروف کا پاس ورڈ درج کریں۔", true);
+          return;
+        }
+
+        $("signup").disabled = true;
+        try {
+          showStatus("نیا اکاؤنٹ بنایا جا رہا ہے…");
+          currentUser = await StorageService.signup(name, email, password);
+          setScreen("app");
+          await loadMyRecord();
+          showStatus("اکاؤنٹ بن گیا اور لاگ اِن کامیاب ہے۔");
+        } catch (err) {
+          showStatus(`اکاؤنٹ نہیں بن سکا: ${formatError(err)}`, true);
+        } finally {
+          $("signup").disabled = false;
+        }
+      }
+
+      async function handleLogout() {
+        await StorageService.logout();
+        currentUser = null;
+        trackerData = emptyData();
+        $("password").value = "";
+        setScreen("auth");
+        showStatus("آپ لاگ آؤٹ ہو گئے ہیں۔");
+      }
+
+      function bindEvents() {
+        $("login").addEventListener("click", handleLogin);
+        $("signup").addEventListener("click", handleSignup);
+        $("logout").addEventListener("click", handleLogout);
+        $("refreshFriends").addEventListener("click", loadFriends);
+
+        const onSaveClick = async (errorPrefix) => {
+          try {
+            await saveRecord();
+          } catch (err) {
+            showStatus(`${errorPrefix}: ${formatError(err)}`, true);
+          }
+        };
+
+        $("save").addEventListener("click", () => onSaveClick("ریکارڈ محفوظ نہیں ہوا"));
+        $("savePrayers").addEventListener("click", () => onSaveClick("نمازوں کا ریکارڈ محفوظ نہیں ہوا"));
+
+        document.querySelectorAll("[data-counter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.counter;
+            const delta = Number(btn.dataset.delta || 0);
+            trackerData[key] = Math.max(0, Number(trackerData[key] || 0) + delta);
+            render();
+          });
+        });
+      }
+
+      buildPrayerChecks();
+      bindEvents();
+      setScreen("auth");
+
+      StorageService.getSession()
+        .then(async (sessionUser) => {
+          if (!sessionUser) return;
+          currentUser = sessionUser;
+          setScreen("app");
+          await loadMyRecord();
+          showStatus("آپ پہلے سے لاگ اِن ہیں۔");
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
